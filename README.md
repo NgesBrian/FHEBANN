@@ -170,15 +170,13 @@ python3 ../python/training/validate_modules.py
 
 `trainModules` encrypts deterministic `sin()`-based inputs, weights and upstream gradients, runs each operator once and prints the decrypted results on `[VALIDATE]` lines. `validate_modules.py` regenerates the same values and computes each module in plain NumPy, independently of the C++ code. Compare the two outputs. The optimized pooling backward operators are also checked against their reference implementations inside `trainModules` (maximum absolute difference, reported as `[MATCH]` or `[MISMATCH]`).
 
-`trainModules` runs every module: softmax forward, cross-entropy loss, softmax with cross-entropy backward, fully connected, ReLU, batch normalization (dense and sparse upstream gradient), convolution, and average pooling. It also runs the optimized and log-depth variants of average-pooling and global-average-pooling backward, which it checks against the original implementation. Where a module has a forward pass, the forward pass is run first, because the backward pass reads what the forward pass cached.
+`trainModules` runs every module: softmax forward, cross-entropy loss, softmax with cross-entropy backward, fully connected, ReLU, batch normalization (dense and sparse upstream gradient), convolution, and average pooling.
 
 Every operator call is measured and reported on a `[MEASURE]` line:
 
 * **Time**: wall-clock time of that call.
-* **Peak (GB)**: peak resident memory of the process while the call ran. The kernel's peak-RSS mark is reset before each call through `/proc/self/clear_refs` (Linux 4.0+). Without that, only the time is reported and the memory columns are `-1`.
+* **Peak (GB)**: peak resident memory of the process while the call ran.
 * **Added (GB)**: how far that peak is above the memory already resident when the call started (keys, cached ciphertexts).
-
-At the end it prints a summary table and writes it to `results/Training/trainModules_measurements.csv`. A full run takes about 9 minutes on a 20-thread desktop (Intel Core Ultra 7 265K) with a process peak of about 19 GB. About 15 GB of that is the bootstrapping and rotation keys. The pooling backward is by far the slowest module (about 118 s original, 70 s optimized, 24 s log-depth); every other module takes 0.03 s to 12 s.
 
 Expected agreement with `validate_modules.py`: about 1e-6 or better for fully connected, convolution, average pooling, batch normalization and softmax with cross-entropy backward, close agreement for ReLU (Chebyshev approximation of the step), and a visible gap for softmax forward and the loss value, which use polynomial approximations of exp, 1/x and log.
 
