@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Build output
+build/
+
+# Generated at run time: CKKS context, key pair and rotation keys
+AllHEKeys/
+HEkeys/
+sskeys
+
+# Generated at run time: intermediate training data and outputs
+encrypted_training_data/
+results/Training/*
+!results/Training/.gitkeep
+
+# Python downloads and environments
+python/data/
+data/
+myenv/
+.venv/
